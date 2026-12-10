@@ -130,5 +130,5 @@ dotnet publish -c Release -r win-x64 -o publish/win-x64-dev
 
 ## 许可
 
-- `core/sing-box.exe` 与 `third-party/sing-box-v1.14.7-source.zip` 来自 sing-box，遵循 **GPLv3**，完整源码与声明见 `third-party/`。
-- 本项目自身许可：**待补充**（尚无 `LICENSE` 文件）。
+- **本项目源码：MIT License**，见 [`LICENSE`](LICENSE)。允许商用、修改、分发，只需保留版权声明。
+- **内核 sing-box v1.14.7：GPLv3**（`core/sing-box.exe` 与 `third-party/sing-box-v1.14.7-source.zip`）。内核以独立进程方式调用，不与本项目源码链接，两部分许可互不影响。
