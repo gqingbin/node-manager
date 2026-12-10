@@ -124,7 +124,19 @@ dotnet publish -c Release -r win-x64 -o publish/win-x64-dev
 
 ## 隐私
 
-仓库与发布包**不含任何订阅地址、节点凭据或用户数据**。订阅与节点配置全部由使用者自行添加，运行时数据保存在 `%LOCALAPPDATA%\NodeManager\` 下并按 Windows 用户加密。
+仓库与发布包**不含任何订阅地址、节点凭据或用户数据**。订阅与节点配置全部由使用者自行添加。
+
+运行时数据位于 `%LOCALAPPDATA%\NodeManager\dev-clean\`：
+
+| 文件 | 内容 | 加密 |
+|---|---|---|
+| `node-pool.dat` | 节点池、订阅源、出口绑定 | ✅ DPAPI，绑当前 Windows 用户 |
+| `logs\node-manager.log` | 运行日志，含订阅名、节点 IP、连接记录 | ❌ 明文 |
+| `runtime.json` | sing-box 启动配置，含节点凭据 | ❌ 明文（内核硬性要求） |
+
+`node-pool.dat` 的内容是 `NMP2:` + Base64，底层 `CryptProtectData`。它能防明文检索、防文件被拷到别的机器后读取，换 Windows 用户或重装系统也解不开（后果：换机需重新导入订阅）。但**不能防同一 Windows 用户下的其他进程**——DPAPI 用户级加密未附加 entropy，登录状态下任何程序都能解出内容。
+
+因此准确表述是「凭据不以明文存储」，而非「安全保存」。不想留日志痕迹可直接删除 `logs\` 目录，程序会自动重建。
 
 ---
 
