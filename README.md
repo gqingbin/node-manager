@@ -33,7 +33,7 @@ Get-FileHash .\NodeManager-dev-clean-win-x64.zip -Algorithm SHA256
 当前版本应为：
 
 ```
-083301bc24a5c5b840ba6df2871b20ea417ca6cfbd2f4144bf19f3b26e676a00
+91cee37025763a0d8212878f479ecf7672368cd365a38406603ce4887ee569e2
 ```
 
 ---
