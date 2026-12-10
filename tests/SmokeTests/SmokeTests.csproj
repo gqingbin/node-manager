@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\NodePoolStore.cs" Link="NodePoolStore.cs" />
+    <Compile Include="..\..\SingBoxConfigBuilder.cs" Link="SingBoxConfigBuilder.cs" />
+    <Compile Include="..\..\SubscriptionParser.cs" Link="SubscriptionParser.cs" />
+    <Compile Include="..\..\ClashSubscriptionParser.cs" Link="ClashSubscriptionParser.cs" />
+    <Compile Include="..\..\UserDataProtector.cs" Link="UserDataProtector.cs" />
+    <Compile Include="..\..\SubscriptionService.cs" Link="SubscriptionService.cs" />
+    <Compile Include="..\..\CoreController.cs" Link="CoreController.cs" />
+    <Compile Include="..\..\WindowsProcessJob.cs" Link="WindowsProcessJob.cs" />
+    <Compile Include="..\..\CoreLogFormatter.cs" Link="CoreLogFormatter.cs" />
+    <Compile Include="..\..\NodeProbeService.cs" Link="NodeProbeService.cs" />
+    <Compile Include="..\..\ExitIpService.cs" Link="ExitIpService.cs" />
+    <Compile Include="..\..\ExitIpMonitor.cs" Link="ExitIpMonitor.cs" />
+    <Compile Include="..\..\LogSanitizer.cs" Link="LogSanitizer.cs" />
+  </ItemGroup>
+</Project>

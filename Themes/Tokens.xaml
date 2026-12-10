@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+            <StaticResource x:Key="NmWindowBg" ResourceKey="SolidBackgroundFillColorBaseBrush"/>
+            <StaticResource x:Key="NmCardBg" ResourceKey="CardBackgroundFillColorDefaultBrush"/>
+            <StaticResource x:Key="NmCardStroke" ResourceKey="CardStrokeColorDefaultBrush"/>
+            <StaticResource x:Key="NmLayerBg" ResourceKey="LayerFillColorDefaultBrush"/>
+            <StaticResource x:Key="NmControlBg" ResourceKey="ControlFillColorDefaultBrush"/>
+            <StaticResource x:Key="NmTextPrimary" ResourceKey="TextFillColorPrimaryBrush"/>
+            <StaticResource x:Key="NmTextSecondary" ResourceKey="TextFillColorSecondaryBrush"/>
+            <StaticResource x:Key="NmTextTertiary" ResourceKey="TextFillColorTertiaryBrush"/>
+            <StaticResource x:Key="NmAccent" ResourceKey="AccentFillColorDefaultBrush"/>
+            <StaticResource x:Key="NmAccentText" ResourceKey="AccentTextFillColorPrimaryBrush"/>
+            <StaticResource x:Key="NmTextOnAccent" ResourceKey="TextOnAccentFillColorPrimaryBrush"/>
+            <StaticResource x:Key="NmSuccess" ResourceKey="SystemFillColorSuccessBrush"/>
+            <StaticResource x:Key="NmCaution" ResourceKey="SystemFillColorCautionBrush"/>
+            <StaticResource x:Key="NmCritical" ResourceKey="SystemFillColorCriticalBrush"/>
+            <SolidColorBrush x:Key="NmCautionBg" Color="#FFF4CE"/>
+            <SolidColorBrush x:Key="NmSuccessBg" Color="#DFF6DD"/>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <StaticResource x:Key="NmWindowBg" ResourceKey="SolidBackgroundFillColorBaseBrush"/>
+            <StaticResource x:Key="NmCardBg" ResourceKey="CardBackgroundFillColorDefaultBrush"/>
+            <StaticResource x:Key="NmCardStroke" ResourceKey="CardStrokeColorDefaultBrush"/>
+            <StaticResource x:Key="NmLayerBg" ResourceKey="LayerFillColorDefaultBrush"/>
+            <StaticResource x:Key="NmControlBg" ResourceKey="ControlFillColorDefaultBrush"/>
+            <StaticResource x:Key="NmTextPrimary" ResourceKey="TextFillColorPrimaryBrush"/>
+            <StaticResource x:Key="NmTextSecondary" ResourceKey="TextFillColorSecondaryBrush"/>
+            <StaticResource x:Key="NmTextTertiary" ResourceKey="TextFillColorTertiaryBrush"/>
+            <StaticResource x:Key="NmAccent" ResourceKey="AccentFillColorDefaultBrush"/>
+            <StaticResource x:Key="NmAccentText" ResourceKey="AccentTextFillColorPrimaryBrush"/>
+            <StaticResource x:Key="NmTextOnAccent" ResourceKey="TextOnAccentFillColorPrimaryBrush"/>
+            <StaticResource x:Key="NmSuccess" ResourceKey="SystemFillColorSuccessBrush"/>
+            <StaticResource x:Key="NmCaution" ResourceKey="SystemFillColorCautionBrush"/>
+            <StaticResource x:Key="NmCritical" ResourceKey="SystemFillColorCriticalBrush"/>
+            <SolidColorBrush x:Key="NmCautionBg" Color="#433519"/>
+            <SolidColorBrush x:Key="NmSuccessBg" Color="#393D1B"/>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="HighContrast">
+            <StaticResource x:Key="NmWindowBg" ResourceKey="SolidBackgroundFillColorBaseBrush"/>
+            <StaticResource x:Key="NmCardBg" ResourceKey="CardBackgroundFillColorDefaultBrush"/>
+            <StaticResource x:Key="NmCardStroke" ResourceKey="CardStrokeColorDefaultBrush"/>
+            <StaticResource x:Key="NmLayerBg" ResourceKey="LayerFillColorDefaultBrush"/>
+            <StaticResource x:Key="NmControlBg" ResourceKey="ControlFillColorDefaultBrush"/>
+            <StaticResource x:Key="NmTextPrimary" ResourceKey="TextFillColorPrimaryBrush"/>
+            <StaticResource x:Key="NmTextSecondary" ResourceKey="TextFillColorSecondaryBrush"/>
+            <StaticResource x:Key="NmTextTertiary" ResourceKey="TextFillColorTertiaryBrush"/>
+            <StaticResource x:Key="NmAccent" ResourceKey="AccentFillColorDefaultBrush"/>
+            <StaticResource x:Key="NmAccentText" ResourceKey="AccentTextFillColorPrimaryBrush"/>
+            <StaticResource x:Key="NmTextOnAccent" ResourceKey="TextOnAccentFillColorPrimaryBrush"/>
+            <StaticResource x:Key="NmSuccess" ResourceKey="SystemFillColorSuccessBrush"/>
+            <StaticResource x:Key="NmCaution" ResourceKey="SystemFillColorCautionBrush"/>
+            <StaticResource x:Key="NmCritical" ResourceKey="SystemFillColorCriticalBrush"/>
+            <SolidColorBrush x:Key="NmCautionBg" Color="#1F1F1F"/>
+            <SolidColorBrush x:Key="NmSuccessBg" Color="#1F1F1F"/>
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+    <Style x:Key="NmTitleText" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="28"/>
+    </Style>
+    <Style x:Key="NmSectionText" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="20"/>
+    </Style>
+    <Style x:Key="NmBodyText" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="14"/>
+    </Style>
+    <Style x:Key="NmCaptionText" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13"/>
+    </Style>
+    <Style x:Key="NmSmallText" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="11"/>
+    </Style>
+    <Style x:Key="NmCaptionButton" TargetType="Button">
+        <Setter Property="FontSize" Value="13"/>
+    </Style>
+</ResourceDictionary>

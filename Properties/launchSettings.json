@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "NodeManager2 (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "NodeManager2 (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

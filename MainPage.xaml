@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="NodeManager2.MainPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:NodeManager2"
+    xmlns:sys="using:System"
+    local:ThemeBrushes.TrackTheme="True">
+    <Page.Resources>
+        <local:BoolToVisibilityConverter x:Key="NmBoolToVisibility"/>
+        <Style TargetType="FontIcon">
+            <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="16"/>
+        </Style>
+        <Style x:Key="StatisticValueText" TargetType="TextBlock" BasedOn="{StaticResource NmTitleText}">
+            <Setter Property="FontSize" Value="32"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style x:Key="StatisticCaptionText" TargetType="TextBlock" BasedOn="{StaticResource NmCaptionText}">
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+        <Style x:Key="StatisticCard" TargetType="Border">
+            <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}"/>
+            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}"/>
+            <Setter Property="BorderThickness" Value="0.5"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="20,16,20,16"/>
+        </Style>
+        <DataTemplate x:Key="SubscriptionNodeTemplate" x:DataType="local:SubscriptionNodeItem">
+            <Grid Background="{ThemeResource NmCardBg}">
+                <Border Background="{ThemeResource NmWindowBg}" Visibility="{x:Bind IsAlternateRow, Converter={StaticResource NmBoolToVisibility}}" IsHitTestVisible="False"/>
+                <Grid ColumnSpacing="12" Padding="12,8">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="{x:Bind DisplayName}" Style="{StaticResource NmBodyText}" Foreground="{ThemeResource NmTextPrimary}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind DisplayName}"/>
+                        <TextBlock Text="{x:Bind Description}" Style="{StaticResource NmSmallText}" Foreground="{ThemeResource NmTextSecondary}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="{x:Bind LatencyText, Mode=OneWay}" Tag="{x:Bind NodeTag}" IsEnabled="{x:Bind CanTest, Mode=OneWay}" Click="NodeDelay_Click" Style="{StaticResource NmCaptionButton}" Background="{ThemeResource NmControlBg}" Foreground="{ThemeResource NmAccentText}" Padding="12,8" MinWidth="94" VerticalAlignment="Center" ToolTipService.ToolTip="点击只测速当前节点；结果来自 sing-box 延迟接口，不是 ICMP ping。" AutomationProperties.Name="{x:Bind ManualProbeLabel, Mode=OneWay}"/>
+                    <Button Grid.Column="2" Tag="{x:Bind NodeTag}" IsEnabled="{x:Bind CanDelete}" Click="NodeDelete_Click" Style="{StaticResource NmCaptionButton}" Background="{ThemeResource NmControlBg}" Foreground="{ThemeResource NmCritical}" Padding="10,8" VerticalAlignment="Center" ToolTipService.ToolTip="删除此节点" AutomationProperties.Name="{x:Bind DeleteLabel}">
+                        <FontIcon Glyph="&#xE74D;" FontSize="16"/>
+                    </Button>
+                </Grid>
+            </Grid>
+        </DataTemplate>
+        <Style x:Key="SubscriptionNodeContainer" TargetType="ListViewItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="0"/>
+        </Style>
+    </Page.Resources>
+    <Grid Background="{ThemeResource NmWindowBg}">
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup>
+                <VisualState x:Name="CoreCapsuleRunning">
+                    <VisualState.StateTriggers>                        <StateTrigger IsActive="{x:Bind sys:String.Equals(CoreStateText.Text, '运行中'), Mode=OneWay}"/>
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="CoreStatusCapsule.Background" Value="{ThemeResource NmSuccessBg}"/>
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="CoreCapsuleIdle">
+                    <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="0"/></VisualState.StateTriggers>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+        <NavigationView x:Name="RootNav"
+                        PaneDisplayMode="LeftCompact"
+                        IsPaneOpen="False"
+                        IsPaneToggleButtonVisible="False"
+                        IsBackButtonVisible="Collapsed"
+                        IsSettingsVisible="False"
+                        CompactPaneLength="72"
+                        OpenPaneLength="224"
+                        Background="{ThemeResource NmLayerBg}"
+                        Foreground="{ThemeResource NmTextPrimary}"
+                        ItemInvoked="RootNav_ItemInvoked">
+            <NavigationView.PaneHeader>
+                <Border Width="32" Height="32" CornerRadius="8"
+                        Background="{ThemeResource NmAccent}" VerticalAlignment="Center">
+                    <TextBlock Text="NM" FontSize="13" FontWeight="SemiBold"
+                               Foreground="{ThemeResource NmTextOnAccent}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+            </NavigationView.PaneHeader>
+            <NavigationView.MenuItems>
+                <NavigationViewItem Content="监控总览" Tag="overview" IsSelected="True" ToolTipService.ToolTip="监控总览"><NavigationViewItem.Icon><FontIcon Glyph="&#xE80F;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"/></NavigationViewItem.Icon></NavigationViewItem>
+                <NavigationViewItem Content="节点与订阅" Tag="nodes" ToolTipService.ToolTip="节点与订阅"><NavigationViewItem.Icon><FontIcon Glyph="&#xE774;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"/></NavigationViewItem.Icon></NavigationViewItem>
+                <NavigationViewItem Content="固定出口" Tag="ports" SelectsOnInvoked="False" ToolTipService.ToolTip="固定出口"><NavigationViewItem.Icon><FontIcon Glyph="&#xE71B;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"/></NavigationViewItem.Icon></NavigationViewItem>
+                <NavigationViewItem Content="运行日志" Tag="logs" SelectsOnInvoked="False" ToolTipService.ToolTip="运行日志"><NavigationViewItem.Icon><FontIcon Glyph="&#xE7C3;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"/></NavigationViewItem.Icon></NavigationViewItem>
+            </NavigationView.MenuItems>
+            <NavigationView.Content>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <Grid Padding="24,20,24,24" HorizontalAlignment="Stretch">
+                        <StackPanel x:Name="ModuleLayoutRoot" Spacing="20">
+                            <Grid ColumnSpacing="20">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <StackPanel Spacing="4">
+                                    <TextBlock x:Name="PageTitle" Text="监控总览" Style="{StaticResource NmTitleText}" FontWeight="SemiBold" Foreground="{ThemeResource NmTextPrimary}" />
+                                    <TextBlock Text="节点、固定出口与代理核心状态" Style="{StaticResource NmCaptionText}" Foreground="{ThemeResource NmTextSecondary}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                                    <Border x:Name="CoreStatusCapsule" Background="{ThemeResource NmCautionBg}" BorderThickness="0" CornerRadius="4" Padding="10,4">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <Ellipse x:Name="CoreStatusDot" Width="6" Height="6" Fill="{ThemeResource NmCaution}" VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="CoreStateText" Text="未启动" Foreground="{ThemeResource NmCaution}" Style="{StaticResource NmCaptionText}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Button x:Name="StartButton" Content="启动核心" Click="StartButton_Click" Style="{StaticResource NmCaptionButton}" Background="{ThemeResource NmAccent}" Foreground="{ThemeResource NmTextOnAccent}" Padding="16,8" CornerRadius="6" />
+                                </StackPanel>
+                            </Grid>
+
+                            <ContentControl x:Name="ModuleContentHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                                <ContentControl.ContentTransitions><TransitionCollection><ContentThemeTransition/></TransitionCollection></ContentControl.ContentTransitions>
+                            </ContentControl>
+                            <StackPanel x:Name="SubscriptionPanel" Visibility="Collapsed" Spacing="16">
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="订阅源节点" Style="{StaticResource NmSectionText}" FontWeight="SemiBold" Foreground="{ThemeResource NmTextPrimary}"/>
+                                        <TextBlock Text="展开订阅源查看节点。测速只更新结果，不更改固定出口绑定。" Style="{StaticResource NmCaptionText}" Foreground="{ThemeResource NmTextSecondary}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Content="添加订阅" Click="AddSubscription_Click" Style="{StaticResource NmCaptionButton}" Padding="16,8" Background="{ThemeResource NmAccent}" Foreground="{ThemeResource NmTextOnAccent}" VerticalAlignment="Center"/>
+                                </Grid>
+                                <InfoBar x:Name="SubscriptionNotice" IsOpen="False" IsClosable="True"/>
+                                <local:EmptyStateView x:Name="SubscriptionEmptyState" Glyph="&#xE896;" Title="还没有订阅源" Description="粘贴订阅地址即可导入节点" ActionText="添加订阅" ActionClick="AddSubscription_Click" Visibility="Collapsed"/>
+                                <StackPanel x:Name="SubscriptionGroups" Spacing="16">
+                                    <StackPanel.ChildrenTransitions><TransitionCollection><AddDeleteThemeTransition/><RepositionThemeTransition/></TransitionCollection></StackPanel.ChildrenTransitions>
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel x:Name="OverviewContent" Spacing="20">
+                            <Grid x:Name="StatsGrid" HorizontalAlignment="Stretch" ColumnSpacing="12" RowSpacing="12" SizeChanged="StatsGrid_SizeChanged">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource StatisticCard}">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="节点总数" Foreground="{ThemeResource NmTextSecondary}" Style="{StaticResource StatisticCaptionText}"/>
+                                        <TextBlock x:Name="NodeCountText" Text="—" Foreground="{ThemeResource NmTextPrimary}" Style="{StaticResource StatisticValueText}"/>
+                                        <TextBlock Text="已导入节点" Foreground="{ThemeResource NmTextTertiary}" Style="{StaticResource StatisticCaptionText}"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource StatisticCard}">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="固定出口" Foreground="{ThemeResource NmTextSecondary}" Style="{StaticResource StatisticCaptionText}"/>
+                                        <TextBlock x:Name="PortCountText" Text="—" Foreground="{ThemeResource NmTextPrimary}" Style="{StaticResource StatisticValueText}"/>
+                                        <TextBlock Text="本机代理端口" Foreground="{ThemeResource NmTextTertiary}" Style="{StaticResource StatisticCaptionText}"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource StatisticCard}">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="活动连接" Foreground="{ThemeResource NmTextSecondary}" Style="{StaticResource StatisticCaptionText}"/>
+                                        <TextBlock x:Name="ConnectionCountText" Text="—" Foreground="{ThemeResource NmTextPrimary}" Style="{StaticResource StatisticValueText}"/>
+                                        <TextBlock Text="当前代理连接数" Foreground="{ThemeResource NmTextTertiary}" Style="{StaticResource StatisticCaptionText}"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource StatisticCard}">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="订阅源" Foreground="{ThemeResource NmTextSecondary}" Style="{StaticResource StatisticCaptionText}"/>
+                                        <TextBlock x:Name="AvailabilityText" Text="0" Foreground="{ThemeResource NmTextPrimary}" Style="{StaticResource StatisticValueText}"/>
+                                        <TextBlock Text="已保存订阅源" Foreground="{ThemeResource NmTextTertiary}" Style="{StaticResource StatisticCaptionText}"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <Grid x:Name="PanelsGrid" HorizontalAlignment="Stretch" ColumnSpacing="12" RowSpacing="12" SizeChanged="PanelsGrid_SizeChanged">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="1.8*"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
+                                <Border Background="{ThemeResource NmCardBg}" BorderBrush="{ThemeResource NmCardStroke}" BorderThickness="1" CornerRadius="8" Padding="20">
+                                    <StackPanel Spacing="16">
+                                        <Grid ColumnSpacing="12">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <StackPanel Spacing="4"><TextBlock Text="实时流量" Foreground="{ThemeResource NmTextPrimary}" Style="{StaticResource NmSectionText}" FontWeight="SemiBold"/><TextBlock Text="当前代理核心会话的上传与下载速率" Foreground="{ThemeResource NmTextSecondary}" Style="{StaticResource NmCaptionText}"/></StackPanel>
+                                            <TextBlock x:Name="TrafficTotalText" Grid.Column="1" Text="未启动" Foreground="{ThemeResource NmTextSecondary}" Style="{StaticResource NmCaptionText}" HorizontalAlignment="Right" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                        </Grid>
+                                        <Border>
+                                            <Grid>
+                                                <Grid x:Name="TrafficChartHost" RowSpacing="8" Visibility="{x:Bind TrafficHostVisibility(TrafficChartStatus.Visibility), Mode=OneWay}">
+                                                    <Grid.RowDefinitions><RowDefinition Height="150"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                                    <Grid>
+                                                        <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="*"/><RowDefinition Height="*"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                                                        <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,0,0.5"/><Border Grid.Row="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,0,0.5"/><Border Grid.Row="2" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,0,0.5"/>
+                                                        <Canvas x:Name="TrafficCanvas" Height="150" SizeChanged="TrafficCanvas_SizeChanged">
+                                                            <Path x:Name="DownloadArea">
+                                                                <Path.Fill>
+                                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1" Opacity="0.4">
+                                                                        <GradientStop Offset="0" Color="{Binding Color, Source={ThemeResource AccentFillColorDefaultBrush}}"/>
+                                                                        <GradientStop Offset="1" Color="{Binding Color, Source={ThemeResource ControlFillColorTransparentBrush}}"/>
+                                                                    </LinearGradientBrush>
+                                                                </Path.Fill>
+                                                            </Path>
+                                                            <Path x:Name="DownloadLine" Stroke="{ThemeResource AccentFillColorDefaultBrush}" StrokeThickness="2" StrokeLineJoin="Round"/>
+                                                            <Path x:Name="UploadLine" Stroke="{ThemeResource TextFillColorSecondaryBrush}" StrokeThickness="1.5" StrokeLineJoin="Round"/>
+                                                        </Canvas>
+                                                    </Grid>
+                                                    <Grid Grid.Row="1">
+                                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                        <TextBlock x:Name="TrafficTimeStart" Text="—" Style="{StaticResource NmSmallText}" Foreground="{ThemeResource TextFillColorTertiaryBrush}"/>
+                                                        <TextBlock x:Name="TrafficTimeMiddle" Grid.Column="1" Text="—" HorizontalAlignment="Center" Style="{StaticResource NmSmallText}" Foreground="{ThemeResource TextFillColorTertiaryBrush}"/>
+                                                        <TextBlock x:Name="TrafficTimeEnd" Grid.Column="2" Text="—" HorizontalAlignment="Right" Style="{StaticResource NmSmallText}" Foreground="{ThemeResource TextFillColorTertiaryBrush}"/>
+                                                    </Grid>
+                                                    <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="24" HorizontalAlignment="Left">
+                                                        <StackPanel Orientation="Horizontal" Spacing="4"><Ellipse Width="8" Height="8" Fill="{ThemeResource NmAccent}"/><TextBlock Text="下载" Foreground="{ThemeResource NmTextSecondary}" Style="{StaticResource NmCaptionText}"/><TextBlock x:Name="DownloadRateText" Text="—" Foreground="{ThemeResource NmTextPrimary}" Style="{StaticResource NmCaptionText}"/></StackPanel>
+                                                        <StackPanel Orientation="Horizontal" Spacing="4"><Ellipse Width="8" Height="8" Fill="{ThemeResource NmTextSecondary}"/><TextBlock Text="上传" Foreground="{ThemeResource NmTextSecondary}" Style="{StaticResource NmCaptionText}"/><TextBlock x:Name="UploadRateText" Text="—" Foreground="{ThemeResource NmTextPrimary}" Style="{StaticResource NmCaptionText}"/></StackPanel>
+                                                    </StackPanel>
+                                                </Grid>
+                                                <local:EmptyStateView x:Name="TrafficEmptyState" MinHeight="206" Glyph="&#xE9D2;" Title="还没有流量数据" Description="启动核心后，这里显示上传与下载速率"
+                                                                      Visibility="{x:Bind TrafficChartStatus.Visibility, Mode=OneWay}"/>
+                                                <Grid Visibility="Collapsed"><TextBlock x:Name="TrafficChartStatus"/></Grid>
+                                            </Grid>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Background="{ThemeResource NmCardBg}" BorderBrush="{ThemeResource NmCardStroke}" BorderThickness="1" CornerRadius="8" Padding="20">
+                                    <StackPanel Spacing="16">
+                                        <Grid ColumnSpacing="12">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <StackPanel Spacing="4"><TextBlock Text="固定出口池" Foreground="{ThemeResource NmTextPrimary}" Style="{StaticResource NmSectionText}" FontWeight="SemiBold"/><TextBlock Text="每个本机端口绑定独立节点" Foreground="{ThemeResource NmTextSecondary}" Style="{StaticResource NmCaptionText}"/></StackPanel>
+                                            <Button Grid.Column="1" Content="管理出口" Click="PortsButton_Click" Style="{StaticResource NmCaptionButton}" Background="{ThemeResource NmControlBg}" Foreground="{ThemeResource NmTextPrimary}" Padding="12,8" CornerRadius="6" HorizontalAlignment="Right" />
+                                        </Grid>
+                                        <StackPanel x:Name="PortListeningSection" Spacing="4">
+                                            <Grid ColumnSpacing="12">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                <TextBlock Text="本机监听" Foreground="{ThemeResource NmTextPrimary}" Style="{StaticResource NmCaptionText}"/>
+                                                <TextBlock x:Name="PortStatusText" Grid.Column="1" Text="{Binding Text, ElementName=CoreStateText}" Foreground="{ThemeResource NmCaution}" Style="{StaticResource NmSmallText}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                            </Grid>
+                                            <TextBlock x:Name="PortSummaryText" Text="尚未配置固定出口" Foreground="{ThemeResource NmTextSecondary}" Style="{StaticResource NmSmallText}" TextWrapping="Wrap"/>
+                                            <ScrollViewer x:Name="PortListeningScroll" MaxHeight="64"
+                                                          VerticalScrollBarVisibility="Auto"
+                                                          HorizontalScrollBarVisibility="Disabled"
+                                                          Visibility="Collapsed">
+                                                <StackPanel x:Name="PortListeningRows" Spacing="4" Margin="0,0,16,0"/>
+                                            </ScrollViewer>
+                                            <TextBlock x:Name="PortListeningCountText" Foreground="{ThemeResource NmTextSecondary}" Style="{StaticResource NmSmallText}" Visibility="Collapsed"/>
+                                        </StackPanel>
+                                        <Border BorderBrush="{ThemeResource NmCardStroke}" BorderThickness="0,0,0,0.5"/>
+                                        <StackPanel Spacing="4"><TextBlock Text="隐私与安全" Foreground="{ThemeResource NmTextPrimary}" Style="{StaticResource NmCaptionText}"/><TextBlock Text="订阅源与节点凭据保存在本机。按当前 Windows 用户加密。" Foreground="{ThemeResource NmTextSecondary}" Style="{StaticResource NmSmallText}" TextWrapping="Wrap"/></StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <Border Background="{ThemeResource NmCardBg}" BorderBrush="{ThemeResource NmCardStroke}" BorderThickness="1" CornerRadius="8" Padding="20">
+                                <StackPanel Spacing="16">
+                                    <Grid ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Spacing="4"><TextBlock Text="当前活动连接" Foreground="{ThemeResource NmTextPrimary}" Style="{StaticResource NmSectionText}" FontWeight="SemiBold"/><TextBlock Text="应用通过固定出口访问网络时显示连接。代理核心停止时不显示。" Foreground="{ThemeResource NmTextSecondary}" Style="{StaticResource NmCaptionText}"/></StackPanel>
+                                        <TextBlock x:Name="ConnectionSummaryText" Grid.Column="1" Text="未启动" Foreground="{ThemeResource NmTextSecondary}" Style="{StaticResource NmCaptionText}" VerticalAlignment="Center"/>
+                                    </Grid>
+                                    <local:EmptyStateView x:Name="ConnectionEmptyState" Glyph="&#xE71B;" Title="当前没有活动连接" Description="应用通过固定出口访问网络时会显示在这里"/>
+                                    <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                        <ItemsRepeater x:Name="ConnectionRows">
+                                            <ItemsRepeater.Layout><UniformGridLayout Orientation="Horizontal" MaximumRowsOrColumns="1" MinRowSpacing="8" ItemsStretch="Fill"/></ItemsRepeater.Layout>
+                                            <ItemsRepeater.ItemTemplate>
+                                                <DataTemplate x:DataType="local:ConnectionRow">
+                                                    <Border Background="{ThemeResource LayerFillColorDefaultBrush}" CornerRadius="6" Padding="12,8">
+                                                        <Border.Transitions><TransitionCollection><AddDeleteThemeTransition/><RepositionThemeTransition/></TransitionCollection></Border.Transitions>
+                                                        <StackPanel Spacing="4">
+                                                            <TextBlock Text="{x:Bind ConnectionText}" Style="{StaticResource NmCaptionText}" Foreground="{ThemeResource TextFillColorPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                                            <TextBlock Text="{x:Bind Detail}" Style="{StaticResource NmSmallText}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                                            <TextBlock Text="{x:Bind Egress}" Style="{StaticResource NmSmallText}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+                                                        </StackPanel>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsRepeater.ItemTemplate>
+                                        </ItemsRepeater>
+                                    </ScrollViewer>
+                                    <TextBlock x:Name="ConnectionRemainderText" Style="{StaticResource NmSmallText}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="Collapsed"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="{ThemeResource NmCardBg}" BorderBrush="{ThemeResource NmCardStroke}" BorderThickness="1" CornerRadius="8" Padding="20">
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel Spacing="4"><TextBlock Text="运行摘要" Foreground="{ThemeResource NmTextPrimary}" Style="{StaticResource NmSectionText}" FontWeight="SemiBold"/><TextBlock x:Name="EventSummaryText" Text="添加订阅导入节点，再为节点配置固定出口。" Foreground="{ThemeResource NmTextSecondary}" Style="{StaticResource NmCaptionText}" TextWrapping="Wrap"/></StackPanel>
+                                    <Button Grid.Column="1" Content="查看日志" Click="LogsButton_Click" Style="{StaticResource NmCaptionButton}" Background="{ThemeResource NmControlBg}" Foreground="{ThemeResource NmTextPrimary}" Padding="12,8" CornerRadius="6" VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </NavigationView.Content>
+        </NavigationView>
+    </Grid>
+</Page>

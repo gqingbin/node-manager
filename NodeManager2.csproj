@@ -1,0 +1,64 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>NodeManager2</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon Condition="Exists('Assets\AppIcon.ico')">Assets\AppIcon.ico</ApplicationIcon>
+    <Platforms>x86;x64;ARM64</Platforms>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-$([System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture.ToString().ToLowerInvariant())</RuntimeIdentifier>
+    <PublishProfile Condition="Exists('Properties\PublishProfiles\win-$(Platform).pubxml')">win-$(Platform).pubxml</PublishProfile>
+    <UseWinUI>true</UseWinUI>
+    <WinUISDKReferences>false</WinUISDKReferences>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <PublishTrimmed>false</PublishTrimmed>
+    <PublishReadyToRun>false</PublishReadyToRun>
+    <SatelliteResourceLanguages>zh-Hans;zh-Hant;en</SatelliteResourceLanguages>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <UseAppHost>true</UseAppHost>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="tests\**\*.cs" />
+    <Content Include="core\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="Assets\AppIcon.ico" CopyToPublishDirectory="PreserveNewest" />
+    <Manifest Include="$(ApplicationManifest)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.0" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Foundation" Version="2.7.0" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools.WinApp" Version="0.8.0" />
+  </ItemGroup>
+
+  <!-- Unpackaged builds generate the XAML resource index but do not publish it. -->
+  <Target Name="IncludePortableResourceIndex" AfterTargets="ComputeFilesToPublish" Condition="'$(WindowsPackageType)' == 'None'">
+    <Error Condition="'$(ProjectPriFullPath)' == '' or !Exists('$(ProjectPriFullPath)')" Text="The WinUI resource index was not generated. Build before publishing." />
+    <ItemGroup>
+      <ResolvedFileToPublish Include="$(ProjectPriFullPath)">
+        <RelativePath>$(ProjectPriFileName)</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+
+  <Target Name="PrunePortablePublish" AfterTargets="Publish" Condition="'$(PublishDir)' != '' and Exists('$(PublishDir)')">
+    <PropertyGroup>
+      <_PortablePublishDir>$([MSBuild]::EnsureTrailingSlash('$(PublishDir)'))</_PortablePublishDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <_PublishFolder Include="$([System.IO.Directory]::GetDirectories('$(_PortablePublishDir)'))" />
+      <_UnusedLocale Include="@(_PublishFolder)"
+                     Condition="'%(_PublishFolder.Filename)' != 'zh-CN' and '%(_PublishFolder.Filename)' != 'en-us' and '%(_PublishFolder.Extension)' == '' and $([System.Text.RegularExpressions.Regex]::IsMatch('%(_PublishFolder.Filename)', '^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*\z'))" />
+      <_PublishDiagnostic Include="$(_PortablePublishDir)**\*.pdb;$(_PortablePublishDir)**\createdump.exe;$(_PortablePublishDir)**\workloads.*.json" />
+    </ItemGroup>
+    <RemoveDir Directories="@(_UnusedLocale)" />
+    <Delete Files="@(_PublishDiagnostic)" />
+  </Target>
+</Project>

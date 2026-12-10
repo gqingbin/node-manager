@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="NodeManager2.EmptyStateView"
+    x:Name="Root"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style x:Key="EmptyStateIcon" TargetType="FontIcon">
+            <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="28"/>
+        </Style>
+    </UserControl.Resources>
+    <Border Background="{ThemeResource LayerFillColorDefaultBrush}" CornerRadius="6" Padding="24">
+        <StackPanel Spacing="12" HorizontalAlignment="Center">
+            <FontIcon Glyph="{Binding Glyph, ElementName=Root}" Style="{StaticResource EmptyStateIcon}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+            <TextBlock Text="{Binding Title, ElementName=Root}" Style="{StaticResource NmBodyText}" Foreground="{ThemeResource TextFillColorPrimaryBrush}" TextAlignment="Center" TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding Description, ElementName=Root}" Style="{StaticResource NmCaptionText}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextAlignment="Center" TextWrapping="Wrap"/>
+            <Button x:Name="ActionButton" Content="{Binding ActionText, ElementName=Root}" Click="ActionButton_Click" Style="{StaticResource NmCaptionButton}" Background="{ThemeResource AccentFillColorDefaultBrush}" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" HorizontalAlignment="Center" Padding="16,8" Visibility="Collapsed"/>
+        </StackPanel>
+    </Border>
+</UserControl>
