@@ -10,9 +10,9 @@ Windows 桌面端代理节点管理器。WinUI 3 + .NET 10，原生桌面应用�
 
 ## 下载
 
-到 [Releases](../../releases/latest) 页下载 `NodeManager-dev-clean-win-x64.zip`（约 102 MB）。
+到 [Releases](../../releases/latest) 页下载 `NodeManager-dev-clean-win-x64.zip`（约 97 MB）。
 
-1. 完整解压到一个**新目录**
+1. 解压后得到 `NodeManager-2.1.0/` 目录
 2. 运行 `NodeManager2.exe`
 3. 包内自带 .NET 10 运行时与 Windows App SDK，**无需安装任何运行时**
 
@@ -33,7 +33,7 @@ Get-FileHash .\NodeManager-dev-clean-win-x64.zip -Algorithm SHA256
 当前版本应为：
 
 ```
-924e74d877583f75adf2eba1a63429530a0383949b2c1161d8bd66bdf11b7a7f
+083301bc24a5c5b840ba6df2871b20ea417ca6cfbd2f4144bf19f3b26e676a00
 ```
 
 ---
